@@ -1,0 +1,24 @@
+# Qwen3Guard-Gen carries its own safety policy inside its chat template, and
+# picks what to classify from the role of the LAST message:
+#   last role user      -> classifies the user query
+#   last role assistant -> classifies the bot response, and adds a Refusal line
+#
+# So these prompts are declared in `messages:` form and carry no instructions of
+# their own. A flat `content:` string would collapse to a single user turn and
+# the guard would classify our wrapper text instead of the payload.
+prompts:
+  - task: content_safety_check_input $model=content_safety
+    messages:
+      - type: user
+        content: "{{ user_input }}"
+    output_parser: qwen3guard_prompt_safety
+    max_tokens: 256
+
+  - task: content_safety_check_output $model=content_safety
+    messages:
+      - type: user
+        content: "{{ user_input }}"
+      - type: bot
+        content: "{{ bot_response }}"
+    output_parser: qwen3guard_response_safety
+    max_tokens: 256

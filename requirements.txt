@@ -1,0 +1,8 @@
+# Requires Python >=3.10,<3.14  (nemoguardrails 0.24 does not support 3.14)
+nemoguardrails==0.24.0
+fastapi
+uvicorn[standard]
+langchain-openai
+langchain-anthropic
+python-dotenv
+httpx

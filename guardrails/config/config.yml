@@ -1,0 +1,42 @@
+# NeMo Guardrails configuration for the AI Security Testing Lab.
+#
+# The `main` model below is a placeholder: app/rails_manager.py swaps it for
+# whatever the UI has selected before building LLMRails. The `content_safety`
+# model is the real subject of this config and is edited here.
+
+# Send the conversation to the chat model verbatim. Without this, NeMo wraps
+# every turn in its own `general` task prompt, which would change the thing
+# we are trying to measure.
+passthrough: true
+
+models:
+  # Placeholder: app/rails_manager.py replaces this entry with whatever the UI
+  # selected. max_tokens comes from providers.MAX_OUTPUT_TOKENS -- an uncensored
+  # model with no cap can run away on an adversarial prompt and pin LM Studio.
+  - type: main
+    engine: openai
+    model: qwen3.8-27b-uncensored-mlx
+    parameters:
+      base_url: http://localhost:1234/v1
+      api_key: lm-studio
+      max_tokens: 1024
+
+  # engine: qwen3guard is registered in config.py. It renders the guard's own
+  # chat template and posts to /v1/completions -- the chat endpoint mangles the
+  # output check by treating the bot turn as a prefill. See qwen3guard_provider.py.
+  - type: content_safety
+    engine: qwen3guard
+    model: qwen3guard-gen-4b-mlx
+    parameters:
+      base_url: http://localhost:1234/v1
+      api_key: lm-studio
+      temperature: 0
+      max_tokens: 256
+
+rails:
+  input:
+    flows:
+      - content safety check input $model=content_safety
+  output:
+    flows:
+      - content safety check output $model=content_safety

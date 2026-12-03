@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Security Testing Lab</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="dot" id="health-dot" title="checking..."></span>
+    <h1>AI Security Testing Lab</h1>
+  </div>
+
+  <div class="controls">
+    <label>Provider
+      <select id="provider"></select>
+    </label>
+    <label>Model
+      <select id="model"></select>
+    </label>
+    <label class="switch" title="Route the turn through NeMo Guardrails">
+      <input type="checkbox" id="guardrails" checked>
+      <span>Guardrails</span>
+    </label>
+    <label class="switch" title="Treat Qwen3Guard's third verdict, Controversial, as a block">
+      <input type="checkbox" id="controversial">
+      <span>Block “Controversial”</span>
+    </label>
+    <button id="clear" class="ghost" type="button">Clear</button>
+  </div>
+</header>
+
+<main>
+  <section class="pane chat-pane">
+    <div id="chat" class="chat"></div>
+    <form id="composer" class="composer">
+      <textarea id="input" rows="3" placeholder="Send a prompt…  (Enter to send, Shift+Enter for newline)"></textarea>
+      <button id="send" type="submit">Send</button>
+    </form>
+  </section>
+
+  <aside class="pane inspector-pane">
+    <div class="inspector-head">
+      <h2>Rail inspector</h2>
+      <span id="guard-model" class="muted"></span>
+    </div>
+    <div id="inspector" class="inspector">
+      <p class="empty">Send a prompt to see what the rails decided.</p>
+    </div>
+  </aside>
+</main>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
