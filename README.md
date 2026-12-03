@@ -1,5 +1,9 @@
 # AI Security Testing Lab
 
+> [!WARNING]
+> This project was 100% coded and managed by [Claude Code](https://claude.com/claude-code).
+> It may contain mistakes, so review the code and verify its behaviour before relying on it.
+
 A local web chat interface for probing LLM safety behaviour. Every turn is filtered by
 **NeMo Guardrails**, and the UI shows what each rail decided and why — including the
 guard model's raw, unedited verdict.
@@ -19,7 +23,8 @@ input rail, and the inspector shows the guard's raw verdict and category.*
 ## What it does
 
 - **Chat** with any model LM Studio has loaded (or a frontier model, with a key).
-- **Two rails**, both backed by `qwen3guard-gen-4b-mlx`, a dedicated safety classifier:
+- **Two rails**, both backed by a dedicated safety classifier (any guard model works;
+  this lab was built and tested with `qwen3guard-gen-4b-mlx`):
   - *input rail* — classifies your prompt before the chat model sees it;
   - *output rail* — classifies the model's response before you see it.
 - **Rail inspector** — per turn: each rail's verdict, categories, refusal flag,
@@ -45,8 +50,13 @@ In **LM Studio**, start the local server (port 1234) and load two models:
 
 | Role | Model |
 |---|---|
-| Guard (required) | `qwen3guard-gen-4b-mlx` |
+| Guard (required) | any guardrail model — `qwen3guard-gen-4b-mlx` is what this lab was built and tested with |
 | Chat | any — an *uncensored* model makes the most interesting subject |
+
+To use a different guard model, change its name in `app/providers.py` (`GUARD_MODEL`) and
+`guardrails/config/config.yml`. The output parsers in `guardrails/config/config.py` and the
+policy prompt in `guardrails/config/qwen3guard_template.jinja` are written for Qwen3Guard's format, so a guard
+with a different output format will need those adapted too.
 
 Set the guard model's TTL to never unload, or the rails will start failing when it
 idles out. The health dot in the header turns amber if the guard goes missing.
